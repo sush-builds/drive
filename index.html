@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drive — Sushant Singh</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #121212;
+      --surface-hover: #1a1a1a;
+      --border: #262626;
+      --text: #fafafa;
+      --muted: #8a8a8a;
+      --accent: #ffffff;
+      --accent-text: #0a0a0a;
+      --danger: #ff4d4d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      outline: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: #404040;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      background: var(--accent);
+    }
+
+    .btn-danger:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Login Card */
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+    }
+
+    .card h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Dropzone & Controls */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .breadcrumbs span {
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .breadcrumbs span:hover {
+      text-decoration: underline;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dropzone {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 24px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone.dragover, .dropzone:hover {
+      border-color: var(--accent);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* File Table */
+    .file-list {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .file-row {
+      display: grid;
+      grid-template-columns: 1fr 100px 120px 210px;
+      align-items: center;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      gap: 12px;
+    }
+
+    .file-row:last-child {
+      border-bottom: none;
+    }
+
+    .file-row.header {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #0f0f0f;
+    }
+
+    .file-name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .file-name:hover {
+      text-decoration: underline;
+    }
+
+    .file-meta {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .row-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: #555;
+    }
+
+    .icon-btn.shared {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 680px) {
+      .file-row {
+        grid-template-columns: 1fr auto;
+      }
+      .hide-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PUBLIC SHARE VIEW -->
+  <div id="public-view" class="auth-wrapper hidden">
+    <div class="card">
+      <h1>Shared File</h1>
+      <p id="pub-file-info">Loading file details...</p>
+      <a id="pub-download-btn" class="btn btn-primary" style="display:block; text-align:center; text-decoration:none;" target="_blank">Download / Open File</a>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="auth-wrapper hidden">
+    <form id="login-form" class="card">
+      <h1>drive.sushantsingh.com.np</h1>
+      <p>Sign in to access your R2 cloud storage.</p>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" value="mail.sushhh@gmail.com" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Sign In</button>
+    </form>
+  </div>
+
+  <!-- MAIN DRIVE VIEW -->
+  <div id="app-view" class="container hidden">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>drive.sushantsingh.com.np</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="storage-used" class="file-meta">0 MB used</span>
+        <button id="logout-btn" class="btn">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="breadcrumbs" id="breadcrumbs"></div>
+      <div class="actions">
+        <button id="new-folder-btn" class="btn">+ Folder</button>
+        <button id="upload-trigger-btn" class="btn btn-primary">Upload Files</button>
+        <input type="file" id="file-input" multiple class="hidden" />
+      </div>
+    </div>
+
+    <div id="dropzone" class="dropzone">
+      Drop files here or click <strong>Upload Files</strong> to store in Cloudflare R2
+    </div>
+
+    <div class="file-list">
+      <div class="file-row header">
+        <div>Name</div>
+        <div class="hide-mobile">Size</div>
+        <div class="hide-mobile">Uploaded</div>
+        <div style="text-align:right;">Actions</div>
+      </div>
+      <div id="files-container"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+    const SUPABASE_URL = "https://kxiwroepnvujarymqcyy.supabase.co";
+    const SUPABASE_ANON_KEY = "PASTE_YOUR_FULL_SUPABASE_PUBLISHABLE_KEY_HERE";
+    const WORKER_URL = "https://drive-api.mail-sushhh.workers.dev";
+    // ==========================================
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let currentSession = null;
+    let currentFolder = "/";
+
+    const toastEl = document.getElementById("toast");
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 3000);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return "0 B";
+      const k = 1024;
+      const sizes = ["B", "KB", "MB", "GB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric"
+      });
+    }
+
+    // Check if URL is a public share link: ?s=<code>
+    const urlParams = new URLSearchParams(window.location.search);
+    const shareCodeParam = urlParams.get("s");
+
+    async function init() {
+      if (shareCodeParam) {
+        document.getElementById("public-view").classList.remove("hidden");
+        const { data, error } = await sb
+          .from("drive_files")
+          .select("name, size_bytes, mime_type")
+          .eq("share_code", shareCodeParam)
+          .eq("is_public", true)
+          .single();
+
+        if (error || !data) {
+          document.getElementById("pub-file-info").textContent = "This share link is invalid or no longer public.";
+          document.getElementById("pub-download-btn").classList.add("hidden");
+          return;
+        }
+
+        document.getElementById("pub-file-info").textContent = `${data.name} (${formatBytes(data.size_bytes)})`;
+        document.getElementById("pub-download-btn").href = `${WORKER_URL}/public?code=${encodeURIComponent(shareCodeParam)}`;
+        return;
+      }
+
+      const { data: { session } } = await sb.auth.getSession();
+      handleAuthState(session);
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        handleAuthState(session);
+      });
+    }
+
+    function handleAuthState(session) {
+      currentSession = session;
+      currentUser = session?.user || null;
+
+      if (currentUser) {
+        document.getElementById("login-view").classList.add("hidden");
+        document.getElementById("app-view").classList.remove("hidden");
+        renderBreadcrumbs();
+        loadFiles();
+      } else {
+        document.getElementById("app-view").classList.add("hidden");
+        document.getElementById("login-view").classList.remove("hidden");
+      }
+    }
+
+    // Login
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast(error.message);
+      } else {
+        showToast("Signed in");
+      }
+    });
+
+    // Logout
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      showToast("Signed out");
+    });
+
+    // Breadcrumbs
+    function renderBreadcrumbs() {
+      const bc = document.getElementById("breadcrumbs");
+      const parts = currentFolder.split("/").filter(Boolean);
+      let html = `<span onclick="navigateFolder('/')">Root</span>`;
+      let pathAcc = "";
+      for (const part of parts) {
+        pathAcc += "/" + part;
+        const target = pathAcc + "/";
+        html += ` / <span onclick="navigateFolder('${target}')">${part}</span>`;
+      }
+      bc.innerHTML = html;
+    }
+
+    window.navigateFolder = (folderPath) => {
+      currentFolder = folderPath;
+      renderBreadcrumbs();
+      loadFiles();
+    };
+
+    // Create Folder (creates a virtual folder marker)
+    document.getElementById("new-folder-btn").addEventListener("click", async () => {
+      const name = prompt("Folder name:");
+      if (!name) return;
+      const clean = name.replace(/[^a-zA-Z0-9 _-]/g, "").trim();
+      if (!clean) return;
+
+      const { error } = await sb.from("drive_files").insert({
+        owner_id: currentUser.id,
+        name: clean,
+        r2_key: `folder_${crypto.randomUUID()}`,
+        folder_path: currentFolder,
+        size_bytes: 0,
+        mime_type: "application/x-directory",
+        is_public: false
+      });
+
+      if (error) return showToast(error.message);
+      showToast("Folder created");
+      loadFiles();
+    });
+
+    // Load Files
+    async function loadFiles() {
+      const container = document.getElementById("files-container");
+      container.innerHTML = `<div class="empty-state">Loading...</div>`;
+
+      // Update total storage
+      const { data: allRows } = await sb.from("drive_files").select("size_bytes");
+      if (allRows) {
+        const total = allRows.reduce((sum, r) => sum + (r.size_bytes || 0), 0);
+        document.getElementById("storage-used").textContent = `${formatBytes(total)} / 10 GB`;
+      }
+
+      const { data: files, error } = await sb
+        .from("drive_files")
+        .select("*")
+        .eq("folder_path", currentFolder)
+        .order("mime_type", { ascending: true })
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        container.innerHTML = `<div class="empty-state">${error.message}</div>`;
+        return;
+      }
+
+      if (!files || files.length === 0) {
+        container.innerHTML = `<div class="empty-state">This folder is empty.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      for (const file of files) {
+        const isDir = file.mime_type === "application/x-directory";
+        const row = document.createElement("div");
+        row.className = "file-row";
+
+        const nameClick = isDir
+          ? `navigateFolder('${currentFolder}${file.name}/')`
+          : `openPrivateFile('${file.r2_key}', '${encodeURIComponent(file.name)}', false)`;
+
+        row.innerHTML = `
+          <div class="file-name" onclick="${nameClick}">
+            ${isDir ? "📁 " : ""}${file.name}
+          </div>
+          <div class="file-meta hide-mobile">${isDir ? "—" : formatBytes(file.size_bytes)}</div>
+          <div class="file-meta hide-mobile">${formatDate(file.created_at)}</div>
+          <div class="row-actions">
+            ${!isDir ? `
+              <button class="icon-btn" onclick="openPrivateFile('${file.r2_key}', '${encodeURIComponent(file.name)}', true)">Download</button>
+              <button class="icon-btn ${file.is_public ? 'shared' : ''}" onclick="toggleShare('${file.id}', ${file.is_public}, '${file.share_code || ''}')">
+                ${file.is_public ? "Shared" : "Share"}
+              </button>
+            ` : ""}
+            <button class="icon-btn btn-danger" onclick="deleteItem('${file.id}', '${file.r2_key}', ${isDir})">Delete</button>
+          </div>
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    // Upload Files
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+
+    document.getElementById("upload-trigger-btn").addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("click", () => fileInput.click());
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length) uploadFiles(fileInput.files);
+      fileInput.value = "";
+    });
+
+    async function uploadFiles(fileList) {
+      for (const file of fileList) {
+        showToast(`Uploading ${file.name}...`);
+
+        const res = await fetch(`${WORKER_URL}/upload`, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${currentSession.access_token}`,
+            "X-File-Name": encodeURIComponent(file.name),
+            "X-File-Type": file.type || "application/octet-stream"
+          },
+          body: file
+        });
+
+        const result = await res.json();
+        if (!res.ok || !result.r2_key) {
+          showToast(`Upload failed: ${result.error || "Worker error"}`);
+          continue;
+        }
+
+        const { error } = await sb.from("drive_files").insert({
+          owner_id: currentUser.id,
+          name: file.name,
+          r2_key: result.r2_key,
+          folder_path: currentFolder,
+          size_bytes: file.size,
+          mime_type: file.type || "application/octet-stream",
+          is_public: false
+        });
+
+        if (error) {
+          showToast(`DB error: ${error.message}`);
+        } else {
+          showToast(`Uploaded ${file.name}`);
+        }
+      }
+      loadFiles();
+    }
+
+    // Private Download / Preview
+    window.openPrivateFile = async (r2Key, encodedName, forceDownload) => {
+      showToast("Fetching file...");
+      const res = await fetch(
+        `${WORKER_URL}/file?key=${encodeURIComponent(r2Key)}&name=${encodedName}&download=${forceDownload ? "1" : "0"}`,
+        {
+          headers: { "Authorization": `Bearer ${currentSession.access_token}` }
+        }
+      );
+
+      if (!res.ok) return showToast("Failed to fetch file");
+
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+
+      if (forceDownload) {
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = decodeURIComponent(encodedName);
+        a.click();
+      } else {
+        window.open(blobUrl, "_blank");
+      }
+    };
+
+    // Toggle Public Share Link
+    window.toggleShare = async (id, isCurrentlyPublic, existingCode) => {
+      if (isCurrentlyPublic) {
+        const makePrivate = confirm("This file is currently public. Click OK to disable public sharing, or Cancel to copy the share link again.");
+        if (!makePrivate) {
+          const link = `${window.location.origin}/?s=${existingCode}`;
+          await navigator.clipboard.writeText(link);
+          return showToast("Share link copied!");
+        }
+
+        await sb.from("drive_files").update({ is_public: false }).eq("id", id);
+        showToast("Share link disabled");
+        return loadFiles();
+      }
+
+      const code = existingCode || crypto.randomUUID().slice(0, 10);
+      const { error } = await sb
+        .from("drive_files")
+        .update({ is_public: true, share_code: code })
+        .eq("id", id);
+
+      if (error) return showToast(error.message);
+
+      const shareUrl = `${window.location.origin}/?s=${code}`;
+      await navigator.clipboard.writeText(shareUrl);
+      showToast("Public link copied to clipboard!");
+      loadFiles();
+    };
+
+    // Delete File or Folder
+    window.deleteItem = async (id, r2Key, isDir) => {
+      if (!confirm("Delete permanently?")) return;
+
+      if (!isDir) {
+        const res = await fetch(`${WORKER_URL}/file?key=${encodeURIComponent(r2Key)}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${currentSession.access_token}` }
+        });
+        if (!res.ok) return showToast("Failed to delete from R2");
+      }
+
+      const { error } = await sb.from("drive_files").delete().eq("id", id);
+      if (error) return showToast(error.message);
+
+      showToast("Deleted");
+      loadFiles();
+    };
+
+    init();
+  </script>
+</body>
+</html>
